@@ -1,0 +1,87 @@
+package ma.projet;
+
+import ma.projet.classes.*;
+import ma.projet.service.*;
+
+import java.text.SimpleDateFormat;
+import java.util.Date;
+import java.util.List;
+
+public class App {
+
+    public static void main(String[] args) throws Exception {
+
+        CategorieService cs = new CategorieService();
+        ma.projet.services.ProduitService ps = new ma.projet.services.ProduitService();
+        CommandeService cms = new CommandeService();
+        LigneCommandeProduitService ls = new LigneCommandeProduitService();
+
+        //  Création Catégorie
+        Categorie c1 = new Categorie("EL", "Electronique");
+        cs.create(c1);
+
+        //  Création Produits
+        Produit p1 = new Produit("ES12", 120, c1);
+        Produit p2 = new Produit("ZR85", 100, c1);
+        Produit p3 = new Produit("EE85", 200, c1);
+
+        ps.create(p1);
+        ps.create(p2);
+        ps.create(p3);
+
+        //  Création Commande (14 Mars 2013)
+        SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy");
+        Date dateCommande = sdf.parse("14/03/2013");
+
+        Commande cmd = new Commande(dateCommande);
+        cms.create(cmd);
+
+        // IMPORTANT : récupérer l'id après insertion
+        cmd = cms.findAll().get(0);
+
+        // Lignes de commande
+        LigneCommandeProduit l1 = new LigneCommandeProduit(7, p1, cmd);
+        LigneCommandeProduit l2 = new LigneCommandeProduit(14, p2, cmd);
+        LigneCommandeProduit l3 = new LigneCommandeProduit(5, p3, cmd);
+
+        ls.create(l1);
+        ls.create(l2);
+        ls.create(l3);
+
+        // Recharger la commande avec ses lignes
+        cmd = cms.findById(cmd.getId());
+
+        //  Affichage format demandé
+        ps.afficherProduitsCommande(cmd);
+
+        // ==============================
+        //  Test produits prix > 100 DH
+        // ==============================
+        System.out.println("\nProduits dont le prix est supérieur à 100 DH :");
+        List<Produit> produitsPrixSup100 = ps.findPrixSuperieur(100);
+        for (Produit p : produitsPrixSup100) {
+            System.out.println(p.getReference() + " - " + p.getPrix() + " DH");
+        }
+
+        // ==============================
+        //  Test produits par catégorie
+        // ==============================
+        System.out.println("\nProduits de la catégorie Electronique :");
+        List<Produit> produitsParCategorie = ps.findByCategorie(c1);
+        for (Produit p : produitsParCategorie) {
+            System.out.println(p.getReference() + " - " + p.getPrix() + " DH");
+        }
+
+        // ==============================
+        //  Test produits commandés entre deux dates
+        // ==============================
+        Date dateDebut = sdf.parse("01/01/2013");
+        Date dateFin = sdf.parse("31/12/2013");
+
+        System.out.println("\nProduits commandés entre le 01/01/2013 et le 31/12/2013 :");
+        List<Produit> produitsEntreDates = ps.findBetweenDates(dateDebut, dateFin);
+        for (Produit p : produitsEntreDates) {
+            System.out.println(p.getReference() + " - " + p.getPrix() + " DH");
+        }
+    }
+}
